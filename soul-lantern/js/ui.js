@@ -22,7 +22,17 @@
     slash: '<path d="M36 7C22 12 12 22 8 38c15-3 25-13 31-27z" fill="#EDE5D3" stroke="#14120F" stroke-width="1.2"/><path d="M31 13c-9 4-15 10-18 18" stroke="#14120F" stroke-width="1.6" fill="none"/>',
     burst: '<g stroke="#EDE5D3" stroke-width="2.6" stroke-linecap="round"><path d="M24 5v8M24 35v8M5 24h8M35 24h8M10 10l6 6M32 32l6 6M38 10l-6 6M16 32l-6 6"/></g><circle cx="24" cy="24" r="5" fill="#14120F" stroke="#C9A45C" stroke-width="1.4"/>',
     wind: '<g stroke="#EDE5D3" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M7 19h17M11 26h17M6 33h14"/><path d="M30 26l9-3-4-7z" fill="#EDE5D3"/></g>',
-    sun: '<circle cx="24" cy="24" r="7" fill="#C9A45C" stroke="#EDE5D3" stroke-width="1.6"/><g stroke="#EDE5D3" stroke-width="2.4" stroke-linecap="round"><path d="M24 4v7M24 37v7M4 24h7M37 24h7M10 10l5 5M33 33l5 5M38 10l-5 5M15 33l-5 5"/></g>'
+    sun: '<circle cx="24" cy="24" r="7" fill="#C9A45C" stroke="#EDE5D3" stroke-width="1.6"/><g stroke="#EDE5D3" stroke-width="2.4" stroke-linecap="round"><path d="M24 4v7M24 37v7M4 24h7M37 24h7M10 10l5 5M33 33l5 5M38 10l-5 5M15 33l-5 5"/></g>',
+    ripple: '<g fill="none" stroke="#14120F" stroke-width="2.4" stroke-linecap="round"><path d="M6 30c7-9 12-9 18 0s11 9 18 0"/><path d="M9 38c6-6 10-6 15 0s9 6 15 0"/></g><path d="M24 6l8 12H16z" fill="#B23A2A"/>',
+    rain: '<g fill="#4E7A72" stroke="#14120F" stroke-width="1.2"><path d="M16 8c4 6 5 9 0 13-5-4-4-7 0-13z"/><path d="M32 18c4 6 5 9 0 13-5-4-4-7 0-13z"/><path d="M20 30c4 6 5 9 0 13-5-4-4-7 0-13z"/></g>',
+    chase: '<path d="M8 34L34 8" stroke="#14120F" stroke-width="3" stroke-linecap="round"/><path d="M34 8l-3 12-9-9z" fill="#C9A45C"/><path d="M10 40h10M16 45h10" stroke="#B23A2A" stroke-width="2.6" stroke-linecap="round"/>',
+    flow: '<g fill="#8C3A34" stroke="#14120F" stroke-width="1.2"><path d="M15 40c-5-8 2-13 3-20 4 5 8 10 3 20z"/><path d="M27 38c-4-7 2-11 3-17 4 4 7 8 3 17z"/><path d="M37 41c-3-5 1-8 2-12 3 3 5 6 2 12z"/></g>',
+    mirror: '<circle cx="24" cy="24" r="15" fill="none" stroke="#14120F" stroke-width="2.4"/><path d="M24 9v30" stroke="#4E7A72" stroke-width="2"/><path d="M33 13L15 35" stroke="#B23A2A" stroke-width="2.4" stroke-linecap="round"/>',
+    mark: '<rect x="10" y="10" width="28" height="28" rx="2" fill="none" stroke="#B23A2A" stroke-width="3"/><path d="M18 18h12v12H18z" fill="#14120F"/><circle cx="24" cy="24" r="3" fill="#C9A45C"/>',
+    guard: '<path d="M24 5l15 6v12c0 10-7 17-15 20-8-3-15-10-15-20V11z" fill="none" stroke="#14120F" stroke-width="2.4"/><path d="M24 13v13M17 20h14" stroke="#C9A45C" stroke-width="2.4" stroke-linecap="round"/>',
+    gather: '<g fill="none" stroke="#4E7A72" stroke-width="2.6" stroke-linecap="round"><path d="M10 10l10 10M14 24h10M10 38l10-10"/><path d="M38 10L28 20M34 24H24M38 38L28 28"/></g><circle cx="24" cy="24" r="3" fill="#14120F"/>',
+    execute: '<path d="M24 6v26" stroke="#14120F" stroke-width="4"/><path d="M24 6l-8 12h16z" fill="#B23A2A"/><path d="M12 40h24" stroke="#C9A45C" stroke-width="3"/>',
+    echo: '<g fill="none" stroke="#C9A45C" stroke-width="2.4"><circle cx="24" cy="24" r="7"/><circle cx="24" cy="24" r="14" stroke="#14120F"/><circle cx="24" cy="24" r="20" opacity=".45"/></g>'
   };
   function svg(id, cls) {
     return '<svg class="' + (cls || 'ico') + '" viewBox="0 0 48 48" aria-hidden="true">' + (ICONS[id] || ICONS.edge) + '</svg>';
@@ -37,7 +47,7 @@
       'end-stats', 'end-best', 'modal', 'modal-title', 'modal-body', 'flash', 'loading', 'file-input',
       'btn-start', 'btn-pause', 'btn-resume', 'btn-restart', 'btn-quit', 'btn-again', 'btn-home',
       'btn-help', 'btn-help2', 'btn-sound', 'btn-sound2', 'btn-save', 'btn-save2', 'modal-close',
-      'best-line', 'lockhint'].forEach(function (k) { el[k] = $(k); });
+      'best-line', 'lockhint', 'minimap', 'buffs', 'rank', 'rank-letter', 'rank-name', 'rank-fill', 'hp-track', 'heal-pop'].forEach(function (k) { el[k] = $(k); });
     this.el = el;
     this.save = this.loadSave();
     if (typeof this.save.sens !== 'number') this.save.sens = 1;
@@ -328,7 +338,7 @@
 
   /* ---------- 暂停 ---------- */
   UI.showPause = function (run) {
-    var names = { edge: '锋锐', haste: '疾斩', reach: '长锋', vigor: '铁骨', speed: '踏墨', magnet: '引墨', heavy: '重墨', leech: '噬墨' };
+    var names = { edge: '锋锐', haste: '疾斩', reach: '长锋', vigor: '铁骨', speed: '踏墨', magnet: '引墨', ripple: '回锋', rain: '墨雨', chase: '追斩', burst: '连爆', flow: '势', mirror: '镜花', mark: '点睛', guard: '墨守', gather: '聚墨', execute: '破军', echo: '回响', blood: '血墨' };
     var lines = [];
     Object.keys(run.passives).forEach(function (k) {
       if (run.passives[k] > 0) lines.push('<span class="mini"><b>' + names[k] + '</b><em>Lv.' + run.passives[k] + '</em></span>');
@@ -378,6 +388,122 @@
     el.kills.textContent = r.kills;
     document.body.classList.toggle('lowhp', hpP < 0.3);
   };
+  var buffKey = '';
+  UI.updateStatus = function (g) {
+    if (!el.buffs) return;
+    var p = g.player, r = g.run;
+    var chips = [];
+    if (p.shield > 0) chips.push('<span class="buff">纸盾 <em>×' + p.shield + '</em></span>');
+    if (p.momentum > 0) chips.push('<span class="buff">势 <em>×' + p.momentum + '</em></span>');
+    var key = chips.join('');
+    if (key !== buffKey) {
+      buffKey = key;
+      el.buffs.innerHTML = key;
+      el.buffs.classList.toggle('hidden', !key);
+    }
+    var rank = r.styleRank || 'D';
+    var names = { D: '墨客', C: '笔走', B: '惊鸿', A: '游龙', S: '无双' };
+    el.rank.classList.toggle('hidden', r.style < 6);
+    el.rank.className = 'r-' + rank + (r.style < 6 ? ' hidden' : '');
+    el['rank-letter'].textContent = rank;
+    el['rank-name'].textContent = names[rank] || '墨客';
+    el['rank-fill'].style.width = Math.max(0, Math.min(100, r.style)) + '%';
+    document.body.classList.toggle('rank-S', rank === 'S');
+  };
+
+  UI.styleRank = function (rank) {
+    if (!el.rank) return;
+    var low = (this.game && this.game.run && this.game.run.style < 6);
+    el.rank.classList.remove('hidden');
+    el.rank.className = 'r-' + rank + (low ? ' hidden' : '');
+    var names = { D: '墨客', C: '笔走', B: '惊鸿', A: '游龙', S: '无双' };
+    el['rank-letter'].textContent = rank;
+    el['rank-name'].textContent = names[rank] || '墨客';
+    document.body.classList.toggle('rank-S', rank === 'S');
+  };
+
+  var healT = 0;
+  UI.healPulse = function (n) {
+    if (!el['heal-pop']) return;
+    var now = performance.now();
+    if (now - healT < 90) return;
+    healT = now;
+    el['heal-pop'].textContent = '+' + Math.max(1, Math.round(n));
+    el['heal-pop'].classList.remove('show');
+    void el['heal-pop'].offsetWidth;
+    el['heal-pop'].classList.add('show');
+    el['hp-track'].classList.remove('pulse');
+    void el['hp-track'].offsetWidth;
+    el['hp-track'].classList.add('pulse');
+  };
+
+  UI.drawMinimap = function (g) {
+    var cv = el.minimap;
+    if (!cv) return;
+    var ctx = cv.getContext('2d');
+    var S = cv.width, cx = S / 2, cy = S / 2, R = S * 0.46;
+    var range = 18, scale = (R - 8) / range;
+    var p = g.player;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, S, S);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
+    ctx.fillStyle = 'rgba(237,229,211,0.96)'; ctx.fillRect(0, 0, S, S);
+    // 淡墨圈
+    ctx.strokeStyle = 'rgba(20,18,15,0.10)'; ctx.lineWidth = 1.2;
+    for (var rr = 0.33; rr < 1; rr += 0.33) {
+      ctx.beginPath(); ctx.arc(cx, cy, R * rr, 0, 7); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(20,18,15,0.28)';
+    ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
+    // 边界
+    ctx.strokeStyle = 'rgba(20,18,15,0.55)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, R - 3, 0, 7); ctx.stroke();
+    // 朝向扇形
+    var fa = Math.atan2(-Math.cos(g.yaw), -Math.sin(g.yaw));
+    var grd = ctx.createRadialGradient(cx, cy, 4, cx, cy, 42);
+    grd.addColorStop(0, 'rgba(178,58,42,0.24)'); grd.addColorStop(1, 'rgba(178,58,42,0)');
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, 42, fa - 0.48, fa + 0.48); ctx.closePath(); ctx.fill();
+    // 颜料
+    for (var gi = 0; gi < g.gems.length; gi++) {
+      var gem = g.gems[gi];
+      var gx = cx + (gem.x - p.x) * scale, gy = cy + (gem.z - p.z) * scale;
+      if ((gx - cx) * (gx - cx) + (gy - cy) * (gy - cy) > (R - 6) * (R - 6)) continue;
+      ctx.fillStyle = 'rgba(201,164,92,0.9)'; ctx.beginPath(); ctx.arc(gx, gy, 1.5, 0, 7); ctx.fill();
+    }
+    // 墨兽
+    for (var i = 0; i < g.enemies.length; i++) {
+      var e = g.enemies[i];
+      if (e.dead) continue;
+      var ex = cx + (e.x - p.x) * scale, ey = cy + (e.z - p.z) * scale;
+      var dx = ex - cx, dy = ey - cy, dd = Math.hypot(dx, dy);
+      var lim = R - 5;
+      if (dd > lim) { ex = cx + dx / dd * lim; ey = cy + dy / dd * lim; }
+      if (e.isBoss) {
+        ctx.fillStyle = '#B23A2A';
+        ctx.fillRect(ex - 5, ey - 5, 10, 10);
+        ctx.strokeStyle = '#14120F'; ctx.lineWidth = 1.4; ctx.strokeRect(ex - 5, ey - 5, 10, 10);
+      } else {
+        ctx.fillStyle = e.type === 'spitter' ? '#7E3A32' : '#14120F';
+        ctx.beginPath(); ctx.arc(ex, ey, e.type === 'brute' ? 5.2 : 3.4, 0, 7); ctx.fill();
+        ctx.strokeStyle = 'rgba(237,229,211,.85)'; ctx.lineWidth = 1; ctx.stroke();
+      }
+    }
+    // 玩家箭头（先铺纸白底，避免被近身墨点淹没）
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = 'rgba(237,229,211,0.92)';
+    ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(20,18,15,.45)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.rotate(-g.yaw);
+    ctx.fillStyle = '#B23A2A'; ctx.strokeStyle = '#14120F'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(7.5, 8); ctx.lineTo(0, 4); ctx.lineTo(-7.5, 8); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+  };
+
   UI.combo = function (n) {
     if (!el.combo) return;
     if (n >= 3) {
@@ -431,6 +557,8 @@
       '<li><b>破</b>：横扫一圈，击退近身所有墨兽，冷却 4.8 秒。</li>' +
       '<li><b>闪</b>：向前突进 + 短暂无敌，用来穿出包围。</li>' +
       '<li><b>万彩</b>：斩杀充能，满了清场并短暂慢放。</li>' +
+      '<li><b>被动联动</b>：回锋/墨雨/追斩/连爆/势/镜花/点睛/墨守/聚墨/破军/回响/血墨，会改变普通斩击与闪避的结果。</li>' +
+      '<li><b>杀怪回血</b>：每杀一只 +1 生命（血墨可叠加）；左上小地图显示朝向与墨兽。</li>' +
       '<li><b>目标</b>：活过 6 分钟，击碎 3:00 与 6:00 的墨渊巨像。</li></ul>' +
       '<p class="help-note">存档只在本机浏览器。换设备、换浏览器或清缓存会丢失，请先在「存档」里导出 JSON。</p>' +
       '</div>');

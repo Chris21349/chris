@@ -21,14 +21,24 @@
     spitter: { hp: 52, speed: 2.0, radius: 0.56, dmg: 8, xp: 3, scale: 1.5, atk: 12, wind: 0.62, cd: 2.9, name: '泼墨者', ranged: true }
   };
   var UPGRADES = {
-    edge: { name: '锋锐', max: 5, icon: 'edge', color: '#B23A2A', desc: '斩击伤害 +15%' },
-    haste: { name: '疾斩', max: 5, icon: 'haste', color: '#C9A45C', desc: '出刀速度 +8%' },
-    reach: { name: '长锋', max: 5, icon: 'reach', color: '#F4E9D2', desc: '攻击距离 +0.25m，弧度 +4°' },
-    vigor: { name: '铁骨', max: 5, icon: 'heart', color: '#8C3A34', desc: '生命上限 +20，回复 20' },
-    speed: { name: '踏墨', max: 5, icon: 'speed', color: '#5D685F', desc: '移动速度 +6%' },
-    magnet: { name: '引墨', max: 5, icon: 'magnet', color: '#C9A45C', desc: '拾取范围 +30%' },
-    heavy: { name: '重墨', max: 5, icon: 'heavy', color: '#7E3A32', desc: '重击伤害 +30%，冷却 -0.5s' },
-    leech: { name: '噬墨', max: 5, icon: 'leech', color: '#4E7A72', desc: '每次命中回复 2 生命' }
+    edge: { name: '锋锐', max: 5, icon: 'edge', color: '#B23A2A', desc: function (l) { return '斩击伤害 +' + (12 + (l - 1) * 3) + '%'; } },
+    haste: { name: '疾斩', max: 5, icon: 'haste', color: '#C9A45C', desc: function (l) { return '出刀速度 +' + (6 + (l - 1) * 2) + '%'; } },
+    reach: { name: '长锋', max: 5, icon: 'reach', color: '#F4E9D2', desc: function (l) { return '攻击距离 +0.2m，弧度 +4°'; } },
+    vigor: { name: '铁骨', max: 5, icon: 'heart', color: '#8C3A34', desc: function (l) { return '生命上限 +20，回复 20'; } },
+    speed: { name: '踏墨', max: 5, icon: 'speed', color: '#5D685F', desc: function (l) { return '移动速度 +6%'; } },
+    magnet: { name: '引墨', max: 5, icon: 'magnet', color: '#C9A45C', desc: function (l) { return '拾取范围 +30%'; } },
+    ripple: { name: '回锋', max: 5, icon: 'ripple', color: '#F4E9D2', desc: function (l) { return '第三段斩释放一道 7m 墨浪（' + (50 + (l - 1) * 20) + '% 伤害）'; } },
+    rain: { name: '墨雨', max: 5, icon: 'rain', color: '#4E7A72', desc: function (l) { return '每 6 次命中落墨雨（伤害 ' + (24 + (l - 1) * 12) + '）'; } },
+    chase: { name: '追斩', max: 3, icon: 'chase', color: '#C9A45C', desc: function (l) { return '闪避后 1.2s 内下一斩突进至敌人（+' + (30 + (l - 1) * 15) + '% 伤害）'; } },
+    burst: { name: '连爆', max: 5, icon: 'burst', color: '#B23A2A', desc: function (l) { return '每 ' + Math.max(2, 5 - l) + ' 次击杀引发墨爆（伤害 ' + (28 + (l - 1) * 14) + '）'; } },
+    flow: { name: '势', max: 5, icon: 'flow', color: '#8C3A34', desc: function (l) { return '连续命中叠势，每层攻速 +' + (3 + l) + '%（最多 5 层）'; } },
+    mirror: { name: '镜花', max: 3, icon: 'mirror', color: '#4E7A72', desc: function (l) { return '敌人出招瞬间闪避，触发 ' + (60 + (l - 1) * 40) + ' 伤害反击'; } },
+    mark: { name: '点睛', max: 3, icon: 'mark', color: '#B23A2A', desc: function (l) { return '同一敌人第 5 层墨印引爆（' + (50 + (l - 1) * 30) + ' 伤害）'; } },
+    guard: { name: '墨守', max: 3, icon: 'guard', color: '#C9A45C', desc: function (l) { return '每 ' + Math.max(4, 10 - (l - 1) * 3) + ' 次命中获得 1 层纸盾（上限 ' + (1 + Math.floor(l / 2)) + '）'; } },
+    gather: { name: '聚墨', max: 3, icon: 'gather', color: '#4E7A72', desc: function (l) { return '命中将 4m 内敌人拉近 ' + (0.25 + (l - 1) * 0.15).toFixed(2) + 'm'; } },
+    execute: { name: '破军', max: 3, icon: 'execute', color: '#B23A2A', desc: function (l) { return '第三段对 30% 以下敌人伤害 ×' + (1.8 + (l - 1) * 0.4).toFixed(1); } },
+    echo: { name: '回响', max: 3, icon: 'echo', color: '#C9A45C', desc: function (l) { return '重击后 0.35s 追加 ' + (40 + (l - 1) * 20) + '% 伤害墨爆'; } },
+    blood: { name: '血墨', max: 5, icon: 'leech', color: '#8C3A34', desc: function (l) { return '每杀一只额外回复 ' + (1 + l * 2) + ' 生命'; } }
   };
 
   /* ---------------- 启动 ---------------- */
@@ -75,7 +85,8 @@
     return {
       time: 0, kills: 0, level: 1, xp: 0, need: 12, hp: 120, maxHp: 120,
       pending: 0, combo: 0, comboT: 0, bestCombo: 0, ult: 0, bossDone: 0,
-      passives: { edge: 0, haste: 0, reach: 0, vigor: 0, speed: 0, magnet: 0, heavy: 0, leech: 0 }
+      style: 0, styleT: 0, styleRank: 'D', burstCount: 0, healTotal: 0,
+      passives: { edge: 0, haste: 0, reach: 0, vigor: 0, speed: 0, magnet: 0, ripple: 0, rain: 0, chase: 0, burst: 0, flow: 0, mirror: 0, mark: 0, guard: 0, gather: 0, execute: 0, echo: 0, blood: 0 }
     };
   };
 
@@ -187,7 +198,7 @@
     this.scene.add(ring);
 
     // 影子池
-    this.shadowPool = new T.InstancedMesh(CT.geo.plane(), CT.mat.shadow(), 90);
+    this.shadowPool = new T.InstancedMesh(CT.geo.plane(), CT.mat.shadow(), 280);
     this.shadowPool.frustumCulled = false;
     this.shadowPool.instanceMatrix.setUsage(T.DynamicDrawUsage);
     this.shadowPool.renderOrder = 1;
@@ -216,7 +227,7 @@
     this.enemyMeshes = {};
     var geo = { mote: CT.geo.mote, darter: CT.geo.darter, brute: CT.geo.brute, spitter: CT.geo.spitter };
     var mat = CT.mat.toon({ rim: 0.55, edge: 0.20, amb: 0.10 });
-    var caps = { mote: 44, darter: 34, brute: 16, spitter: 16 };
+    var caps = { mote: 100, darter: 64, brute: 30, spitter: 26 };
     this.caps = caps;
     Object.keys(geo).forEach(function (k) {
       var m = new T.InstancedMesh(geo[k](), mat, caps[k]);
@@ -365,12 +376,13 @@
     this.run = this.newRun();
     this.enemies.length = 0; this.gems.length = 0; this.heals.length = 0; this.orbs.length = 0;
     this.boss = null; this.winT = 0; this.bossSpawned18 = false; this.bossSpawned36 = false;
-    this.player = { x: 0, z: 0, vx: 0, vz: 0, hp: 120, iframe: 0, dashT: 0, dashX: 0, dashZ: 0, dashCd: 0, heavyCd: 0 };
+    this.player = { x: 0, z: 0, vx: 0, vz: 0, hp: 120, iframe: 0, dashT: 0, dashX: 0, dashZ: 0, dashCd: 0, heavyCd: 0, shield: 0, momentum: 0, momentumT: 0, afterDash: 0, counterT: 0 };
     this.yaw = 0; this.pitch = 0; this.recoilP = 0; this.recoilY = 0; this.roll = 0; this.fovKick = 0;
     this.attackState = { active: false, i: 0, t: 0, hit: false, queued: false };
     this.heavyState = { active: false, t: 0, hit: false };
-    this.comboCount = 0; this.comboReset = 0;
-    this.spawnT = 1.4; this.waveT = 26; this.waveCount = 0; this.t = 0; this.hudT = 0;
+    this.comboCount = 0; this.comboReset = 0; this.hitCount = 0; this.echoes = []; this.chaseBonus = false; this.styleFlash = 0;
+    this.burstDepth = 0; this.counterDmg = 0;
+    this.spawnT = 1.0; this.waveT = 24; this.waveCount = 0; this.t = 0; this.hudT = 0;
     this.bossMesh.visible = false; this.bossWarn.visible = false;
     Fx.reset();
     this.applyStats();
@@ -379,6 +391,8 @@
     if (this.weaponEl) this.weaponEl.classList.remove('hidden');
     CT.UI.beginRun();
     CT.UI.updateHud(this.run);
+    CT.UI.updateStatus(this);
+    CT.UI.drawMinimap(this);
     this.state = 'playing';
     this.requestLock();
     this.spawnOpen();
@@ -450,14 +464,18 @@
     this.run.maxHp = 120 + p.vigor * 20;
     this.player.hp = Math.min(this.player.hp, this.run.maxHp);
     this.speed = 5.5 * (1 + p.speed * 0.06);
-    this.dmgMul = 1 + p.edge * 0.15;
-    this.reach = 3.05 + p.reach * 0.25;
-    this.arc = 2.02 + p.reach * 0.08;
+    this.dmgMul = 1 + p.edge * 0.12;
+    this.reach = 3.05 + p.reach * 0.20;
+    this.arc = 2.02 + p.reach * 0.07;
     this.magnetR = 4.2 * (1 + p.magnet * 0.30);
-    this.hasteMul = 1 / (1 + p.haste * 0.08);
-    this.heavyDmg = 55 * (1 + p.heavy * 0.30);
-    this.heavyCd = Math.max(1.8, 4.8 - p.heavy * 0.5);
-    this.leech = p.leech * 2;
+    this.hasteMul = 1 / (1 + p.haste * 0.06);
+    this.heavyDmg = 55 * (1 + p.echo * 0.10);
+    this.heavyCd = 4.8;
+    this.leech = 0;
+    this.killHeal = 1 + p.blood * 2;
+    this.flowRate = p.flow ? (0.03 + p.flow * 0.01) : 0;
+    this.guardEvery = p.guard ? Math.max(4, 10 - (p.guard - 1) * 3) : 0;
+    this.guardMax = p.guard ? 1 + Math.floor(p.guard / 2) : 0;
   };
 
   /* ---------------- 玩家 ---------------- */
@@ -534,6 +552,7 @@
       return;
     }
     if (this.heavyState.active) return;
+    if (this.player.afterDash > 0 && this.run.passives.chase > 0) this.blinkStrike();
     if (this.comboReset > 0.55) this.comboCount = 0;
     var i = this.comboCount % 3;
     this.startAttack(i);
@@ -563,7 +582,9 @@
 
   G.startAttack = function (i) {
     var a = ATTACKS[i];
-    this.attackState = { active: true, i: i, t: 0, dur: a.dur * this.hasteMul, hit: false, queued: false };
+    var mom = 1 + (this.player.momentum || 0) * this.flowRate;
+    var dur = a.dur * this.hasteMul / mom;
+    this.attackState = { active: true, i: i, t: 0, dur: dur, hit: false, queued: false };
     S.play('swing');
   };
 
@@ -576,7 +597,7 @@
     }
     var d = ATTACKS[a.i];
     a.t += dt;
-    var total = d.dur * this.hasteMul;
+    var total = a.dur;
     if (!a.hit && a.t >= d.wind + (d.hit - d.wind) * 0.35) {
       a.hit = true;
       this.doHit(d, a.i, false);
@@ -611,8 +632,144 @@
       this.fovKick += 9;
       this.roll += 0.10;
       this.slow = Math.max(this.slow, 0.10);
+      var pv = this.run.passives;
+      if (pv.echo > 0) {
+        this.echoes.push({ x: p.x, z: p.z, t: 0.35, dmg: this.heavyDmg * (0.4 + (pv.echo - 1) * 0.2), r: 4.6 });
+        Fx.ring(p.x, p.z, CT.PAL.gold, 0.2, 4.6, 0.35, { opacity: 0.55 });
+      }
     }
     if (h.t >= h.dur) h.active = false;
+  };
+
+  G.blinkStrike = function () {
+    var p = this.player;
+    p.afterDash = 0;
+    var best = null, bd = 7.2;
+    for (var i = 0; i < this.enemies.length; i++) {
+      var e = this.enemies[i];
+      if (e.dead) continue;
+      var d = Math.hypot(e.x - p.x, e.z - p.z);
+      if (d < bd) { bd = d; best = e; }
+    }
+    if (!best) return;
+    var dx = best.x - p.x, dz = best.z - p.z, d = Math.hypot(dx, dz) || 0.01;
+    var ox = p.x, oz = p.z;
+    p.x = best.x - dx / d * 1.85;
+    p.z = best.z - dz / d * 1.85;
+    var ad = Math.hypot(p.x, p.z);
+    if (ad > ARENA) { p.x *= ARENA / ad; p.z *= ARENA / ad; }
+    this.yaw = Math.atan2(-(best.x - p.x), -(best.z - p.z));
+    p.iframe = Math.max(p.iframe, 0.12);
+    this.chaseBonus = true;
+    Fx.splat(ox, oz, CT.PAL.ink, 6, 2.2, 0.9);
+    Fx.ring(p.x, p.z, CT.PAL.paper, 0.2, 2.2, 0.3, { opacity: 0.7 });
+    Fx.screenSplat(Fx.w * 0.5, Fx.h * 0.55, 'paper', 180, 0.28, 0.3);
+    this.fovKick += 6;
+    this.recoilP += 0.03;
+    S.play('dash');
+    this.addStyle(5);
+  };
+
+  G.healPlayer = function (n, show) {
+    var p = this.player, before = p.hp;
+    p.hp = Math.min(this.run.maxHp, p.hp + n);
+    this.run.hp = p.hp;
+    var gained = p.hp - before;
+    if (gained > 0) this.run.healTotal += gained;
+    if (show) {
+      Fx.damage(p.x, 2.35, p.z, '+' + Math.round(gained), 'heal');
+      Fx.spark(p.x, 1.2, p.z, CT.PAL.moss, 7, 2.4);
+    }
+    CT.UI.healPulse(gained);
+  };
+
+  G.addStyle = function (n) {
+    var r = this.run;
+    r.style = U.clamp(r.style + n, 0, 100);
+    r.styleT = 2.8;
+    var rank = r.style >= 92 ? 'S' : r.style >= 70 ? 'A' : r.style >= 45 ? 'B' : r.style >= 22 ? 'C' : 'D';
+    if (rank !== r.styleRank) {
+      r.styleRank = rank;
+      CT.UI.styleRank(rank);
+      if (rank !== 'D') { Fx.shake(0.18); this.fovKick += 2.5; }
+      if (rank === 'S') { CT.UI.toast('无双', '笔锋已经压不住', 'danger'); S.play('level'); }
+    }
+  };
+
+  G.aoeDamage = function (x, z, radius, dmg, opts) {
+    opts = opts || {};
+    var n = 0;
+    for (var i = 0; i < this.enemies.length; i++) {
+      var e = this.enemies[i];
+      if (e.dead) continue;
+      var dx = e.x - x, dz = e.z - z, d = Math.hypot(dx, dz);
+      if (d > radius + e.radius) continue;
+      this.damageEnemy(e, dmg, (dx / (d || 1)) * (opts.kb || 3), (dz / (d || 1)) * (opts.kb || 3), !!opts.heavy, !!opts.crit);
+      n++;
+      if (e.dead) this.addStyle(1.5);
+    }
+    if (n && opts.fx !== false) {
+      Fx.ring(x, z, opts.color || CT.PAL.verm, 0.3, radius * 1.7, 0.35, { opacity: 0.38 });
+      Fx.splat(x, z, opts.color || CT.PAL.verm, Math.min(14, 4 + n), 3, 0.7);
+    }
+    return n;
+  };
+
+  G.inkWave = function (angle, dmg, range) {
+    var p = this.player;
+    var fx = -Math.sin(angle), fz = -Math.cos(angle);
+    var n = 0;
+    for (var i = 0; i < this.enemies.length; i++) {
+      var e = this.enemies[i];
+      if (e.dead) continue;
+      var dx = e.x - p.x, dz = e.z - p.z, d = Math.hypot(dx, dz);
+      if (d > range + e.radius) continue;
+      if (d > 0.5) {
+        var dot = (dx * fx + dz * fz) / d;
+        if (dot < 0.42) continue;
+      }
+      this.damageEnemy(e, dmg, fx * 5, fz * 5, false, false);
+      n++;
+    }
+    for (var k = 1; k <= 3; k++) {
+      var d2 = range * k / 3;
+      Fx.ring(p.x + fx * d2, p.z + fz * d2, k === 3 ? CT.PAL.verm : CT.PAL.ink, 0.2, 1.8 + k * 0.6, 0.3, { opacity: 0.4 });
+    }
+    Fx.slash(angle * 0.5, 'paper', 1.25);
+    Fx.screenSplat(Fx.w * 0.5, Fx.h * 0.55, 'ink', 130, 0.28, 0.3);
+    Fx.shake(0.35);
+    this.fovKick += 2;
+    S.play('heavy');
+    this.addStyle(4 + Math.min(6, n));
+    return n;
+  };
+
+  G.rainAt = function (x, z, dmg) {
+    this.aoeDamage(x, z, 2.5, dmg, { kb: 2, color: CT.PAL.moss });
+    Fx.ring(x, z, CT.PAL.ink, 0.2, 4.6, 0.45, { opacity: 0.32 });
+    Fx.splat(x, z, CT.PAL.moss, 12, 3.5, 2.2);
+    Fx.shake(0.3);
+    S.play('rain');
+    this.addStyle(3);
+  };
+
+  G.detonateMark = function (e, lvl) {
+    var dmg = (50 + (lvl - 1) * 30) * this.dmgMul;
+    this.aoeDamage(e.x, e.z, 2.8, dmg, { kb: 3, color: CT.PAL.verm, heavy: false });
+    Fx.ring(e.x, e.z, CT.PAL.gold, 0.2, 4.2, 0.35, { opacity: 0.9 });
+    Fx.damage(e.x, 2.2, e.z, '印·爆', 'crit');
+    S.play('impact');
+    this.addStyle(4);
+  };
+
+  G.addShield = function (n) {
+    var p = this.player;
+    if (!this.guardMax) return;
+    if (p.shield >= this.guardMax) return;
+    p.shield = Math.min(this.guardMax, p.shield + n);
+    Fx.ring(p.x, p.z, CT.PAL.paper, 0.2, 1.8, 0.35, { opacity: 0.9 });
+    Fx.spark(p.x, 1.4, p.z, CT.PAL.paper, 6, 1.6);
+    CT.UI.toast('墨守', '纸盾 +1', 'gold');
   };
 
   G.doHit = function (d, index, heavy) {
@@ -620,8 +777,10 @@
     var fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
     var reach = heavy ? 4.3 : this.reach * d.reach;
     var arc = heavy ? 6.283 : this.arc * (d.arc / 1.75);
-    var dmgBase = (heavy ? d.dmg : d.dmg * (index === 2 ? 1.0 : 1.0)) * this.dmgMul;
+    var dmgBase = (heavy ? d.dmg : d.dmg) * this.dmgMul;
     var hits = 0, kills = 0;
+    var pv = this.run.passives;
+    var rainFired = false, shieldFired = false;
     var i;
     for (i = 0; i < this.enemies.length; i++) {
       var e = this.enemies[i];
@@ -635,16 +794,48 @@
       }
       var nx = dist > 0.01 ? dx / dist : fx, nz = dist > 0.01 ? dz / dist : fz;
       var dmg = dmgBase * (index === 2 ? 1.45 : 1.0);
+      if (this.chaseBonus && pv.chase > 0) dmg *= 1.3 + (pv.chase - 1) * 0.15;
+      if (index === 2 && pv.execute > 0 && e.hp < e.maxHp * 0.3) dmg *= 1.8 + (pv.execute - 1) * 0.4;
       var crit = Math.random() < 0.12;
       if (crit) dmg *= 1.6;
       this.damageEnemy(e, dmg, nx * d.kb, nz * d.kb, heavy, crit);
       hits++;
       if (e.dead) kills++;
-      if (this.leech > 0) {
-        this.player.hp = Math.min(this.run.maxHp, this.player.hp + this.leech);
-        this.run.hp = this.player.hp;
+      this.hitCount++;
+      if (pv.flow > 0) {
+        this.player.momentum = Math.min(5, (this.player.momentum || 0) + 1);
+        this.player.momentumT = 2.4;
+      }
+      if (!e.dead && pv.mark > 0) {
+        e.marks = (e.marks || 0) + 1;
+        if (e.marks >= 5) { e.marks = 0; this.detonateMark(e, pv.mark); }
+      }
+      if (pv.rain > 0 && !rainFired && this.hitCount % 6 === 0) {
+        rainFired = true;
+        this.rainAt(e.x, e.z, (24 + (pv.rain - 1) * 12) * this.dmgMul);
+      }
+      if (pv.guard > 0 && !shieldFired && this.hitCount % this.guardEvery === 0) {
+        shieldFired = true;
+        this.addShield(1);
       }
     }
+    if (pv.gather > 0 && hits > 0) {
+      for (var g = 0; g < this.enemies.length; g++) {
+        var ge = this.enemies[g];
+        if (ge.dead) continue;
+        var gdx = ge.x - p.x, gdz = ge.z - p.z, gd = Math.hypot(gdx, gdz);
+        if (gd > 0.6 && gd < 4.2) {
+          var pull = 0.25 + (pv.gather - 1) * 0.15;
+          ge.x -= gdx / gd * pull;
+          ge.z -= gdz / gd * pull;
+          Fx.spark(ge.x, 0.4, ge.z, CT.PAL.ink, 1, 1.4);
+        }
+      }
+    }
+    if (index === 2 && pv.ripple > 0) {
+      this.inkWave(this.yaw, (22 + (pv.ripple - 1) * 10) * this.dmgMul, 7);
+    }
+    this.chaseBonus = false;
     if (hits > 0) {
       var stop = d.stop || 0.055;
       Fx.hitstop(stop + Math.min(0.05, hits * 0.008));
@@ -664,7 +855,8 @@
         S.play('kill');
         this.slow = Math.max(this.slow, 0.07);
       }
-      if (heavy) Fx.screenSplat(this.w * 0.5, this.h * 0.55, 'ink', 240, 0.35);
+      if (heavy) Fx.screenSplat(Fx.w * 0.5, Fx.h * 0.55, 'ink', 240, 0.35);
+      this.addStyle(hits * 0.8 + kills * 2.5 + (index === 2 ? 1.5 : 0));
     }
   };
 
@@ -698,6 +890,8 @@
     r.comboT = 2.6;
     r.bestCombo = Math.max(r.bestCombo, r.combo);
     r.ult = Math.min(100, r.ult + (e.isBoss ? 50 : 1.1));
+    this.healPlayer(this.killHeal || 1, false);
+    this.addStyle(e.isBoss ? 18 : 2);
     CT.UI.combo(r.combo);
     var col = U.pick([CT.PAL.verm, CT.PAL.gold, CT.PAL.moss, CT.PAL.paper]);
     Fx.splat(e.x, e.z, col, e.isBoss ? 40 : 14, e.isBoss ? 7 : 4, 0.8);
@@ -724,6 +918,20 @@
     var xp = ETYPE[e.type].xp;
     this.spawnGem(e.x, e.z, xp);
     if (r.kills % 40 === 0) this.heals.push({ x: e.x, z: e.z, t: 0, val: 18 });
+    var pv = r.passives;
+    if (pv.burst > 0) {
+      r.burstCount = (r.burstCount || 0) + 1;
+      var need = Math.max(2, 5 - pv.burst);
+      if (r.burstCount >= need && (this.burstDepth || 0) < 2) {
+        r.burstCount = 0;
+        this.burstDepth = (this.burstDepth || 0) + 1;
+        this.aoeDamage(e.x, e.z, 2.8, (28 + (pv.burst - 1) * 14) * this.dmgMul, { kb: 4, heavy: false, color: CT.PAL.verm });
+        Fx.ring(e.x, e.z, CT.PAL.gold, 0.2, 4.2, 0.4, { opacity: 0.8 });
+        Fx.shake(0.35);
+        S.play('impact');
+        this.burstDepth--;
+      }
+    }
     if (heavy) { this.slow = Math.max(this.slow, 0.05); }
     S.play('kill');
   };
@@ -740,8 +948,23 @@
       var rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw);
       dx = (fx * mz + rx * mx) / l; dz = (fz * mz + rz * mx) / l;
     } else { dx = -Math.sin(this.yaw); dz = -Math.cos(this.yaw); }
+    var perfect = false;
+    for (var i = 0; i < this.enemies.length; i++) {
+      var e = this.enemies[i];
+      if (e.dead) continue;
+      if (e.windup > 0 && Math.hypot(e.x - p.x, e.z - p.z) < 3.6) { perfect = true; break; }
+    }
     p.dashX = dx; p.dashZ = dz;
     p.dashT = 0.18; p.dashCd = 2.5; p.iframe = Math.max(p.iframe, 0.32);
+    if (this.run.passives.chase > 0) p.afterDash = 1.2;
+    if (perfect) {
+      this.player.counterT = 0.22;
+      this.counterDmg = this.run.passives.mirror > 0 ? (60 + (this.run.passives.mirror - 1) * 40) * this.dmgMul : 0;
+      this.slow = Math.max(this.slow, 0.08);
+      this.addStyle(8);
+      Fx.screenSplat(Fx.w * 0.5, Fx.h * 0.55, 'paper', 220, 0.4, 0.3);
+      Fx.ring(p.x, p.z, CT.PAL.paper, 0.2, 3.2, 0.4, { opacity: 0.7 });
+    }
     this.fovKick += 7;
     this.roll += 0.05 * (Math.random() < 0.5 ? -1 : 1);
     S.play('dash');
@@ -776,7 +999,7 @@
   /* ---------------- 敌人 ---------------- */
   G.spawnPoint = function (a, d) {
     var fwd = Math.atan2(-Math.cos(this.yaw), -Math.sin(this.yaw));
-    var aa = fwd + U.rand(-1.5, 1.5);
+    var aa = fwd + U.rand(-2.4, 2.4);
     var x = this.player.x + Math.cos(aa) * d;
     var z = this.player.z + Math.sin(aa) * d;
     var dd = Math.hypot(x, z);
@@ -888,6 +1111,15 @@
   G.hurtPlayer = function (dmg) {
     var p = this.player;
     if (p.iframe > 0 || this.state !== 'playing') return;
+    if (p.shield > 0) {
+      p.shield--;
+      p.iframe = 0.5;
+      Fx.ring(p.x, p.z, CT.PAL.paper, 0.2, 2.4, 0.4, { opacity: 0.95 });
+      Fx.screenSplat(Fx.w * 0.5, Fx.h * 0.5, 'paper', 190, 0.4, 0.3);
+      Fx.shake(0.3);
+      S.play('ui');
+      return;
+    }
     p.iframe = 0.8;
     p.hp -= dmg;
     this.run.hp = p.hp;
@@ -1060,8 +1292,8 @@
     if (!this.bossSpawned36 && r.time >= 360 && !this.boss) { this.spawnBoss(true); this.bossSpawned36 = true; }
     this.waveT -= dt;
     if (this.waveT <= 0) {
-      this.waveT = Math.max(24, 40 - r.time / 50);
-      var n = Math.min(10, 3 + Math.floor(r.time / 55));
+      this.waveT = Math.max(14, 26 - r.time / 55);
+      var n = Math.min(30, 9 + Math.floor(r.time / 20));
       var base = Math.random() * 6.283;
       for (var i = 0; i < n; i++) {
         var a = base + (i / n) * 1.4;
@@ -1073,8 +1305,8 @@
     }
     this.spawnT -= dt;
     if (this.spawnT <= 0) {
-      this.spawnT = 1 / (0.45 + r.time * 0.010);
-      if (this.enemies.length < 34) {
+      this.spawnT = 1 / (1.2 + r.time * 0.028);
+      if (this.enemies.length < 100) {
         var sp2 = this.spawnPoint(Math.random() * 6.283, U.rand(16, 23));
         this.spawnEnemy(this.pickType(), sp2.x, sp2.z);
       }
@@ -1097,8 +1329,8 @@
     while (cards.length < 3) cards.push('heal');
     return cards.map(function (id) {
       if (id === 'heal') return { id: 'heal', name: '回墨', color: '#B23A2A', icon: 'heal', desc: '回复 30 生命', lvl: 0, max: 0, kind: 'heal' };
-      var d = UPGRADES[id];
-      return { id: id, name: d.name, color: d.color, icon: d.icon, desc: d.desc, lvl: p[id] + 1, max: d.max, kind: 'passive' };
+      var d = UPGRADES[id], lv = p[id] + 1;
+      return { id: id, name: d.name, color: d.color, icon: d.icon, desc: d.desc(lv), lvl: lv, max: d.max, kind: 'passive' };
     });
   };
   G.openLevelUp = function () {
@@ -1159,7 +1391,7 @@
       sc = 1 + 0.05 * Math.sin(hp * 3.14);
     } else if (a.active) {
       var d = ATTACKS[a.i];
-      var total = d.dur * this.hasteMul;
+      var total = a.dur;
       var ph = Math.min(1, a.t / total);
       var wf = d.wind / total, hf = (d.wind + 0.05) / total;
       if (ph < wf) {
@@ -1195,6 +1427,57 @@
       y += (Math.random() - 0.5) * Fx.shakeAmt * 2.2;
     }
     w.style.transform = 'translate(' + x.toFixed(2) + '%, ' + y.toFixed(2) + '%) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+  };
+
+  G.updateEchoes = function (dt) {
+    for (var i = this.echoes.length - 1; i >= 0; i--) {
+      var e = this.echoes[i];
+      e.t -= dt;
+      if (e.t <= 0) {
+        this.aoeDamage(e.x, e.z, e.r, e.dmg, { kb: 5, heavy: true, color: CT.PAL.gold });
+        Fx.ring(e.x, e.z, CT.PAL.paper, 0.2, e.r * 1.8, 0.45, { opacity: 0.8 });
+        Fx.shake(0.4);
+        S.play('heavy');
+        this.echoes.splice(i, 1);
+      }
+    }
+  };
+
+  G.updateTempo = function (dt) {
+    var p = this.player, r = this.run;
+    if (p.afterDash > 0) p.afterDash = Math.max(0, p.afterDash - dt);
+    if (p.momentumT > 0) {
+      p.momentumT -= dt;
+      if (p.momentumT <= 0) p.momentum = 0;
+    }
+    if (p.counterT > 0) {
+      p.counterT -= dt;
+      if (p.counterT <= 0 && this.counterDmg > 0) {
+        var target = null, bestD = 8;
+        for (var ci = 0; ci < this.enemies.length; ci++) {
+          var ce = this.enemies[ci];
+          if (ce.dead) continue;
+          var cd = Math.hypot(ce.x - p.x, ce.z - p.z);
+          if (cd < bestD) { bestD = cd; target = ce; }
+        }
+        var tx = target ? target.x : p.x, tz = target ? target.z : p.z;
+        this.aoeDamage(tx, tz, 3.4, this.counterDmg, { kb: 7, heavy: true, color: CT.PAL.paper });
+        Fx.ring(tx, tz, CT.PAL.paper, 0.2, 6.2, 0.45, { opacity: 0.95 });
+        Fx.screenSplat(Fx.w * 0.5, Fx.h * 0.5, 'paper', 260, 0.5, 0.4);
+        Fx.shake(0.9);
+        this.slow = Math.max(this.slow, 0.16);
+        this.addStyle(10);
+        S.play('heavy');
+        CT.UI.toast('镜花', '刀已在出招前落下', 'gold');
+      }
+    }
+    if (r.styleT > 0) r.styleT -= dt;
+    else if (r.style > 0) r.style = Math.max(0, r.style - dt * 6);
+    var rank = r.style >= 92 ? 'S' : r.style >= 70 ? 'A' : r.style >= 45 ? 'B' : r.style >= 22 ? 'C' : 'D';
+    if (rank !== r.styleRank) {
+      r.styleRank = rank;
+      CT.UI.styleRank(rank);
+    }
   };
 
   G.sync = function () {
@@ -1242,7 +1525,7 @@
     var n = 0, sd = dummy;
     for (i = 0; i < this.enemies.length; i++) {
       var en = this.enemies[i];
-      if (en.dead || n >= 89) continue;
+      if (en.dead || n >= 278) continue;
       sd.position.set(en.x, 0.015, en.z);
       sd.rotation.set(-Math.PI / 2, 0, 0);
       var sr = en.isBoss ? 2.6 : en.radius * 1.5;
@@ -1319,6 +1602,8 @@
     if (this.boss && !this.boss.dead) this.updateBoss(this.boss, dt);
     this.updateOrbs(dt);
     this.updatePickups(dt);
+    this.updateEchoes(dt);
+    this.updateTempo(dt);
     this.updateSpawner(dt);
     this.updateWeapon(dt);
     this.updateCamera(dt);
@@ -1329,7 +1614,7 @@
       if (r.comboT <= 0) { r.combo = 0; CT.UI.combo(0); }
     }
     this.hudT += rawDt;
-    if (this.hudT > 0.08) { this.hudT = 0; r.hp = this.player.hp; CT.UI.updateHud(r); this.updateBossBar(); }
+    if (this.hudT > 0.08) { this.hudT = 0; r.hp = this.player.hp; CT.UI.updateHud(r); CT.UI.updateStatus(this); CT.UI.drawMinimap(this); this.updateBossBar(); }
     CT.UI.updateActions(this.player.dashCd / 2.5, r.ult / 100, this.player.heavyCd / Math.max(1, this.heavyCd));
     if (this.winT > 0) {
       this.winT -= rawDt;

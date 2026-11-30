@@ -217,7 +217,7 @@
     r.mesh.position.set(x, (opts.y || 0.05), z);
     r.mesh.scale.set(0.01, 0.01, 1);
     r.mesh.rotation.z = opts.rot || 0;
-    r.mesh.material.opacity = opts.opacity === undefined ? 0.85 : opts.opacity;
+    r.mesh.material.opacity = opts.opacity === undefined ? 0.55 : opts.opacity;
     r.mesh.visible = true;
   };
 
@@ -249,7 +249,7 @@
     if (this.numbers.length > 26) this.numbers.shift();
     this.numbers.push({
       x: x + U.rand(-0.35, 0.35), y: y, z: z + U.rand(-0.2, 0.2),
-      val: Math.round(val), kind: kind || 'hit', t: 0, life: kind === 'boss' ? 1.0 : 0.78
+      val: (typeof val === 'number' ? Math.round(val) : val), kind: kind || 'hit', t: 0, life: kind === 'boss' ? 1.0 : 0.78
     });
   };
 
