@@ -86,7 +86,7 @@ js/ui.js              HUD / 摇杆 / 视角 / 升级 / 暂停 / 结算 / 存档
 js/game.js            第一人称 / 战斗 / 敌人 / Boss / 升级 / 主循环
 icons/                PWA 与 APK 图标
 manifest.webmanifest  PWA 清单（id/start_url/scope 均为 "./"）
-sw.js                 离线缓存（v1.2.0）
+sw.js                 离线缓存（v1.2.1）
 serve.py              本地预览服务器（禁用缓存）
 native/               Android WebView 壳 + release 构建（不部署网页）
 ART-BIBLE.md          水墨第一人称美术圣经 v2.1

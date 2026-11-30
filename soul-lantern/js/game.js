@@ -680,7 +680,7 @@
       Fx.damage(p.x, 2.35, p.z, '+' + Math.round(gained), 'heal');
       Fx.spark(p.x, 1.2, p.z, CT.PAL.moss, 7, 2.4);
     }
-    CT.UI.healPulse(gained);
+    if (gained > 0) CT.UI.healPulse(gained);
   };
 
   G.addStyle = function (n) {
@@ -933,6 +933,8 @@
       }
     }
     if (heavy) { this.slow = Math.max(this.slow, 0.05); }
+    this.camKick = Math.max(this.camKick || 0, 0.05);
+    this.fovKick += 1.8;
     S.play('kill');
   };
 

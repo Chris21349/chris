@@ -1,23 +1,23 @@
 /* 彩潮 · CHROMA TIDE — 离线缓存 */
 'use strict';
-var CACHE = 'chroma-tide-v1.2.0';
+var CACHE = 'chroma-tide-v1.2.1';
 var ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/style.css?v=1.2.0',
-  './js/three.min.js?v=1.2.0',
-  './js/art.js?v=1.2.0',
-  './js/audio.js?v=1.2.0',
-  './js/fx.js?v=1.2.0',
-  './js/ui.js?v=1.2.0',
-  './js/game.js?v=1.2.0',
+  './css/style.css?v=1.2.1',
+  './js/three.min.js?v=1.2.1',
+  './js/art.js?v=1.2.1',
+  './js/audio.js?v=1.2.1',
+  './js/fx.js?v=1.2.1',
+  './js/ui.js?v=1.2.1',
+  './js/game.js?v=1.2.1',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
-  './art/weapon.png?v=1.2.0'
+  './art/weapon.png?v=1.2.1'
 ];
 
 self.addEventListener('install', function (e) {
